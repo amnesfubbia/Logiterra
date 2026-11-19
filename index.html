@@ -2299,6 +2299,12 @@
 
         /* ===== RONDE 29: zoom jari boleh, ketuk-ganda tidak zoom ===== */
         html, body { touch-action: manipulation; }
+
+        /* ===== RONDE 35: keseragaman tombol (dua tingkat) =====
+           Tombol aksi kecil: tinggi 32px, radius 10px, huruf 10px tebal. Tombol aksi utama (Tonton/Download/Detail, Tonton/Unduh): tinggi 36px, radius 10px, huruf 11px tebal. */
+        .server-btn, .dl-link-btn, .ep-action-btn, .ep-page-btn, .pill, #filterBar .stat-item.pill, .mvg-sort-btn { border-radius: 10px; }
+        .server-btn, .dl-link-btn, #movieModal .server-btn, #movieModal .dl-link-btn { font-size: 10px; }
+        .reel-btn-watch, .reel-btn-detail, .rds-btn-watch, .rds-btn-info { height: 36px; padding: 0 8px; border-radius: 10px; font-size: 11px; display: flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; }
     </style>
 </head>
 <body>
@@ -3344,6 +3350,33 @@
             <div id="musicPlaylistGrid" style="flex:1;overflow-y:auto;padding:6px 15px 80px;display:grid;grid-template-columns:1fr 1fr;gap:14px"></div>
         </div>
 
+        <!-- ===== LOKAL TAB (lagu dari HP) ===== -->
+        <div id="musicLocalTab" style="display:none;flex:1;flex-direction:column;overflow:hidden">
+            <div style="padding:16px 15px 10px;flex-shrink:0;display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
+                <div style="min-width:0">
+                    <div style="font-size:28px;font-weight:800;color:#fff">Lokal</div>
+                    <div id="musicLocalCount" style="font-size:12px;color:#666;margin-top:2px"></div>
+                </div>
+                <span class="music-pill" onclick="document.getElementById('musicLocalInput').click()" style="flex-shrink:0"><i class="fa-solid fa-plus" style="font-size:11px;margin-right:6px"></i>Tambah lagu</span>
+                <input id="musicLocalInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac" multiple style="display:none" onchange="musicLocalImport(this.files); this.value=''">
+            </div>
+            <div id="musicLocalControls" style="display:none;padding:0 15px 8px;flex-shrink:0">
+                <input id="musicLocalSearch" type="text" placeholder="Cari lagu atau artis di Lokal..." oninput="musicLocalFilter(this.value)" autocomplete="off"
+                    style="width:100%;box-sizing:border-box;height:38px;padding:0 14px;border-radius:10px;background:#111;border:1px solid #2a2a2a;color:#fff;font-size:13px;outline:none">
+                <div class="no-scrollbar" style="display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none">
+                    <span id="lmChip-new" class="music-pill" onclick="musicLocalSetSort('new')">Terbaru</span>
+                    <span id="lmChip-old" class="music-pill" onclick="musicLocalSetSort('old')">Terlama</span>
+                    <span id="lmChip-az" class="music-pill" onclick="musicLocalSetSort('az')">A–Z</span>
+                    <span id="lmChip-artist" class="music-pill" onclick="musicLocalSetSort('artist')">Artis / Band</span>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:10px">
+                    <div onclick="musicLocalPlayAll(false)" style="flex:1;height:36px;border-radius:10px;background:#fff;color:#000;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer"><i class="fa-solid fa-play" style="font-size:10px"></i>PUTAR SEMUA</div>
+                    <div onclick="musicLocalPlayAll(true)" style="flex:1;height:36px;border-radius:10px;border:1px solid #fff;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;box-sizing:border-box"><i class="fa-solid fa-shuffle" style="font-size:10px"></i>ACAK</div>
+                </div>
+            </div>
+            <div id="musicLocalList" style="flex:1;overflow-y:auto;padding:4px 0 80px"></div>
+        </div>
+
         <!-- ===== PROFILE TAB ===== -->
         <!-- ===== PLAYLIST DETAIL SCREEN ===== -->
         <div id="musicPlaylistDetail" style="display:none;position:absolute;top:0;left:0;right:0;bottom:62px;z-index:30;background:#000;flex-direction:column;overflow:hidden">
@@ -3832,13 +3865,14 @@
             const panelEl = document.getElementById('musicPanel');
             if (panelEl && panelEl.style.display === 'flex') panelEl.style.display = 'none';
 
-            ['home','search','playlist'].forEach(t => {
+            ['home','search','playlist','local'].forEach(t => {
                 const el = document.getElementById('music' + t.charAt(0).toUpperCase() + t.slice(1) + 'Tab');
                 if (el) el.style.display = (t === tab) ? 'flex' : 'none';
             });
             musicRenderNav(tab);
             if (tab === 'search') { setTimeout(() => document.getElementById('musicSearchInp').focus(), 100); musicRenderSearchLanding(); }
             if (tab === 'playlist') musicRenderPlaylistTab();
+            if (tab === 'local') musicRenderLocalTab();
             // pushState saat masuk tab baru (kecuali ke home, itu sudah ditangani popstate via replaceState)
             if (tab !== 'home' && !(history.state && history.state.tab === tab)) {
                 history.pushState({view:'music', tab:tab}, '');
@@ -3850,6 +3884,7 @@
             { tab:'home',     icon:'fa-solid fa-house',            label:'Home'     },
             { tab:'search',   icon:'fa-solid fa-magnifying-glass', label:'Cari'     },
             { tab:'playlist', icon:'fa-solid fa-list-ul',          label:'Playlist' },
+            { tab:'local',    icon:'fa-solid fa-folder-open',      label:'Lokal'    },
         ];
         function musicRenderNav(activeTab) {
             const el = document.getElementById('musicBottomNav');
@@ -4618,6 +4653,245 @@
         }
 
         // ---------- PLAYBACK ----------
+        // ===== MUSIK LOKAL: file dari HP disimpan di IndexedDB (tanpa upload ke mana pun) =====
+        let _lmDbP = null, _musicLocalItems = [];
+        const _lmUrls = {};
+        function _lmDb() {
+            if (_lmDbP) return _lmDbP;
+            _lmDbP = new Promise((res, rej) => {
+                const rq = indexedDB.open('amnesfubbiaLocalMusic', 1);
+                rq.onupgradeneeded = () => { const db = rq.result; db.createObjectStore('meta', { keyPath: 'id', autoIncrement: true }); db.createObjectStore('blob'); };
+                rq.onsuccess = () => res(rq.result);
+                rq.onerror = () => rej(rq.error);
+            });
+            return _lmDbP;
+        }
+        async function _lmAll() {
+            const db = await _lmDb();
+            return new Promise((res, rej) => { const rq = db.transaction('meta').objectStore('meta').getAll(); rq.onsuccess = () => res(rq.result || []); rq.onerror = () => rej(rq.error); });
+        }
+        async function _lmAdd(meta, blob) {
+            const db = await _lmDb();
+            return new Promise((res, rej) => {
+                const tx = db.transaction(['meta', 'blob'], 'readwrite');
+                const r = tx.objectStore('meta').add(meta);
+                r.onsuccess = () => tx.objectStore('blob').put(blob, r.result);
+                tx.oncomplete = () => res(r.result);
+                tx.onerror = () => rej(tx.error);
+                tx.onabort = () => rej(tx.error);
+            });
+        }
+        async function _lmDelete(id) {
+            const db = await _lmDb();
+            return new Promise((res, rej) => {
+                const tx = db.transaction(['meta', 'blob'], 'readwrite');
+                tx.objectStore('meta').delete(id); tx.objectStore('blob').delete(id);
+                tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+            });
+        }
+        async function _lmBlobUrl(id) {
+            if (_lmUrls[id]) return _lmUrls[id];
+            const db = await _lmDb();
+            const blob = await new Promise((res, rej) => { const rq = db.transaction('blob').objectStore('blob').get(id); rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error); });
+            if (!blob) return '';
+            return (_lmUrls[id] = URL.createObjectURL(blob));
+        }
+        function _lmDuration(file) {
+            return new Promise(res => {
+                try {
+                    const a = new Audio(), u = URL.createObjectURL(file);
+                    const done = d => { URL.revokeObjectURL(u); res(d); };
+                    a.preload = 'metadata';
+                    a.onloadedmetadata = () => done(Math.round(a.duration) || 0);
+                    a.onerror = () => done(0);
+                    a.src = u;
+                } catch (e) { res(0); }
+            });
+        }
+        // Sampul bawaan (huruf pertama judul di atas warna sesuai judul) — tidak butuh gambar apa pun
+        function _lmCover(title) {
+            const t = String(title || '?').trim();
+            const ch = (t[0] || '♪').toUpperCase().replace(/[<>&"']/g, '');
+            let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360;
+            const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><rect width='300' height='300' fill='hsl(${h},35%,22%)'/><text x='150' y='195' font-size='140' font-family='sans-serif' font-weight='700' fill='rgba(255,255,255,0.85)' text-anchor='middle'>${ch}</text></svg>`;
+            return 'data:image/svg+xml,' + encodeURIComponent(svg);
+        }
+        // Baca tag ID3v2 (judul, artis, album, sampul) dari awal file MP3. Jika tidak ada/rusak → kosong, pakai nama berkas.
+        async function _lmReadTags(file) {
+            try {
+                if (!file.slice) return {};
+                const head = new Uint8Array(await file.slice(0, 10).arrayBuffer());
+                if (head[0] !== 0x49 || head[1] !== 0x44 || head[2] !== 0x33) return {};
+                const ver = head[3];
+                if (ver < 2 || ver > 4) return {};
+                const sync = (a, o) => ((a[o] & 0x7f) << 21) | ((a[o + 1] & 0x7f) << 14) | ((a[o + 2] & 0x7f) << 7) | (a[o + 3] & 0x7f);
+                const total = Math.min(sync(head, 6), 3 * 1024 * 1024);
+                const buf = new Uint8Array(await file.slice(10, 10 + total).arrayBuffer());
+                const decode = (bytes, enc) => {
+                    let label = 'iso-8859-1', b = bytes;
+                    if (enc === 1) { if (b[0] === 0xFF && b[1] === 0xFE) { label = 'utf-16le'; b = b.slice(2); } else if (b[0] === 0xFE && b[1] === 0xFF) { label = 'utf-16be'; b = b.slice(2); } else label = 'utf-16le'; }
+                    else if (enc === 2) label = 'utf-16be';
+                    else if (enc === 3) label = 'utf-8';
+                    return new TextDecoder(label).decode(b).replace(/\0+$/g, '').trim();
+                };
+                const out = {};
+                let pos = 0;
+                const v2 = ver === 2, hdr = v2 ? 6 : 10;
+                while (pos + hdr <= buf.length) {
+                    const id = String.fromCharCode(...buf.slice(pos, pos + (v2 ? 3 : 4)));
+                    const fsize = v2 ? ((buf[pos + 3] << 16) | (buf[pos + 4] << 8) | buf[pos + 5])
+                        : (ver === 4 ? sync(buf, pos + 4) : ((buf[pos + 4] * 16777216) + ((buf[pos + 5] << 16) | (buf[pos + 6] << 8) | buf[pos + 7])));
+                    if (!/^[A-Z0-9]{3,4}$/.test(id) || fsize <= 0 || pos + hdr + fsize > buf.length) break;
+                    const body = buf.slice(pos + hdr, pos + hdr + fsize);
+                    if (id === 'TIT2' || id === 'TT2') out.title = decode(body.slice(1), body[0]);
+                    else if (id === 'TPE1' || id === 'TP1') out.artist = decode(body.slice(1), body[0]);
+                    else if (id === 'TALB' || id === 'TAL') out.album = decode(body.slice(1), body[0]);
+                    else if ((id === 'APIC' || id === 'PIC') && !out.cover) {
+                        const enc = body[0];
+                        let i = 1, mime = 'image/jpeg';
+                        if (v2) { mime = /png/i.test(String.fromCharCode(body[1], body[2], body[3])) ? 'image/png' : 'image/jpeg'; i = 4; }
+                        else { let e = i; while (e < body.length && body[e] !== 0) e++; const m = String.fromCharCode(...body.slice(i, e)); if (/^image\//i.test(m)) mime = m; i = e + 1; }
+                        i += 1; // jenis gambar
+                        const wide = enc === 1 || enc === 2;
+                        if (wide) { while (i + 1 < body.length && !(body[i] === 0 && body[i + 1] === 0)) i += 2; i += 2; }
+                        else { while (i < body.length && body[i] !== 0) i++; i += 1; }
+                        if (i < body.length) out.cover = new Blob([body.slice(i)], { type: mime });
+                    }
+                    pos += hdr + fsize;
+                }
+                return out;
+            } catch (e) { _warn('lmTags', e); return {}; }
+        }
+        let _musicLocalAll = [];
+        let _lmSort = (function () { try { return localStorage.getItem('lmSort') || 'new'; } catch (e) { return 'new'; } })();
+        let _lmQuery = '';
+        const _lmCoverUrls = {};
+        function _lmCoverUrl(m) {
+            if (m.cover) {
+                if (!_lmCoverUrls[m.id]) { try { _lmCoverUrls[m.id] = URL.createObjectURL(m.cover); } catch (e) { return _lmCover(m.title); } }
+                return _lmCoverUrls[m.id];
+            }
+            return _lmCover(m.title);
+        }
+        async function musicLocalImport(fileList) {
+            const files = [...(fileList || [])].filter(f => /^audio\//.test(f.type) || /\.(mp3|m4a|aac|wav|ogg|opus|flac|wma)$/i.test(f.name));
+            if (!files.length) { showToast('Pilih file musik (MP3, M4A, WAV, dll.)'); return; }
+            let ok = 0;
+            for (const f of files) {
+                try {
+                    const base = f.name.replace(/\.[^.]+$/, '').replace(/_+/g, ' ').trim();
+                    let artist = 'Lokal', title = base;
+                    const m = base.match(/^(.+?)\s+-\s+(.+)$/);
+                    if (m) { artist = m[1].trim(); title = m[2].trim(); }
+                    const tags = await _lmReadTags(f);
+                    const dur = await _lmDuration(f);
+                    const meta = { title: tags.title || title, artist: tags.artist || artist, album: tags.album || '', duration: dur, size: f.size, added: Date.now(), name: f.name };
+                    if (tags.cover) meta.cover = tags.cover;
+                    await _lmAdd(meta, f);
+                    ok++;
+                } catch (e) { _warn('localImport', e); }
+            }
+            try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { _dbg('persist', e); }
+            showToast(ok ? `${ok} lagu ditambahkan` : 'Gagal menambahkan lagu (penyimpanan penuh?)');
+            musicRenderLocalTab();
+        }
+        async function musicRenderLocalTab() {
+            const list = document.getElementById('musicLocalList');
+            if (!list) return;
+            try { _musicLocalAll = await _lmAll(); }
+            catch (e) {
+                _warn('localAll', e);
+                list.innerHTML = '<div style="text-align:center;padding:50px 15px;color:#555;font-size:13px">Penyimpanan lokal tidak tersedia di browser ini.</div>';
+                return;
+            }
+            musicRenderLocalList();
+        }
+        function musicLocalSetSort(k) {
+            _lmSort = k;
+            try { localStorage.setItem('lmSort', k); } catch (e) { _dbg('lmSort', e); }
+            musicRenderLocalList();
+        }
+        function musicLocalFilter(v) { _lmQuery = String(v || '').trim().toLowerCase(); musicRenderLocalList(); }
+        function musicRenderLocalList() {
+            const list = document.getElementById('musicLocalList'), cnt = document.getElementById('musicLocalCount'), ctl = document.getElementById('musicLocalControls');
+            if (!list) return;
+            const all = _musicLocalAll;
+            const cmpT = (a, b) => String(a).localeCompare(String(b), 'id', { sensitivity: 'base' });
+            const sorters = {
+                new: (a, b) => b.added - a.added,
+                old: (a, b) => a.added - b.added,
+                az: (a, b) => cmpT(a.title, b.title),
+                artist: (a, b) => cmpT(a.artist, b.artist) || cmpT(a.title, b.title)
+            };
+            let items = all.filter(m => !_lmQuery || (m.title + ' ' + m.artist + ' ' + (m.album || '')).toLowerCase().includes(_lmQuery)).sort(sorters[_lmSort] || sorters.new);
+            _musicLocalItems = items;
+            if (ctl) ctl.style.display = all.length ? 'block' : 'none';
+            ['new', 'old', 'az', 'artist'].forEach(k => { const c = document.getElementById('lmChip-' + k); if (c) c.classList.toggle('music-pill-active', k === _lmSort); });
+            const mb = all.reduce((a, m) => a + (m.size || 0), 0) / 1048576;
+            if (cnt) cnt.textContent = all.length ? `${all.length} lagu · ${mb >= 1 ? Math.round(mb) + ' MB' : '<1 MB'}` : '';
+            if (!all.length) {
+                list.innerHTML = `<div style="text-align:center;padding:60px 30px 0;color:#555">
+                    <i class="fa-solid fa-folder-open" style="font-size:40px;color:#333"></i>
+                    <div style="font-size:14px;font-weight:700;color:#888;margin-top:14px">Belum ada lagu lokal</div>
+                    <div style="font-size:12px;line-height:1.5;margin-top:6px">Ketuk "Tambah lagu" untuk memilih file musik dari HP. Lagu disimpan di browser ini, tidak diunggah ke mana pun.</div>
+                </div>`;
+                return;
+            }
+            if (!items.length) { list.innerHTML = '<div style="text-align:center;padding:40px 15px;color:#555;font-size:13px">Tidak ada lagu yang cocok.</div>'; return; }
+            const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            const ell = 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+            const groupKey = m => _lmSort === 'az' ? ((String(m.title || '').trim()[0] || '#').toUpperCase().replace(/[^A-Z0-9]/, '#')) : (_lmSort === 'artist' ? (m.artist || 'Lokal') : '');
+            let last = null, html = '';
+            items.forEach((m, i) => {
+                const g = groupKey(m);
+                if (g && g !== last) {
+                    const n = _lmSort === 'artist' ? items.filter(x => (x.artist || 'Lokal') === g).length : 0;
+                    html += `<div style="padding:14px 15px 4px;font-size:12px;font-weight:800;color:#888;letter-spacing:0.5px">${esc(g)}${n ? ` <span style="font-weight:600;color:#555">· ${n} lagu</span>` : ''}</div>`;
+                    last = g;
+                }
+                const d = m.duration || 0;
+                html += `<div onclick="musicLocalPlay(${i})" style="display:flex;align-items:center;gap:12px;padding:9px 15px;cursor:pointer">
+                    <img src="${_lmCoverUrl(m)}" alt="" style="width:48px;height:48px;border-radius:8px;object-fit:cover;flex-shrink:0;background:#1a1a1a">
+                    <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700;color:#fff;${ell}">${esc(m.title)}</div>
+                        <div style="font-size:12px;color:#777;margin-top:3px;${ell}">${esc(m.artist)}${d ? ' · ' + Math.floor(d / 60) + ':' + String(d % 60).padStart(2, '0') : ''}</div></div>
+                    <i class="fa-solid fa-trash" onclick="event.stopPropagation(); musicLocalDelete(${m.id})" style="color:#666;font-size:14px;padding:8px;flex-shrink:0"></i>
+                </div>`;
+            });
+            list.innerHTML = html;
+        }
+        function _lmTracks(items) {
+            return items.map(m => ({ id: 'local-' + m.id, localId: m.id, isLocal: true, title: m.title, artist: m.artist, album: m.album || 'Lokal', duration: m.duration || 0, artwork: _lmCoverUrl(m), artworkSmall: _lmCoverUrl(m), preview: '' }));
+        }
+        function musicLocalPlay(i) {
+            if (!_musicLocalItems[i]) return;
+            _musicQueue = _lmTracks(_musicLocalItems);
+            musicPlayFromQueue(i);
+        }
+        function musicLocalPlayAll(shuffle) {
+            const items = _musicLocalItems.slice();
+            if (!items.length) return;
+            if (shuffle) for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
+            _musicQueue = _lmTracks(items);
+            musicPlayFromQueue(0);
+        }
+        async function musicLocalDelete(id) {
+            const m = _musicLocalAll.find(x => x.id === id);
+            if (!m) return;
+            const ok = await appConfirm(`Hapus "${m.title}" dari Lokal?`, 'Hapus');
+            if (!ok) return;
+            try { await _lmDelete(id); } catch (e) { _warn('localDelete', e); showToast('Gagal menghapus lagu'); return; }
+            if (_lmUrls[id]) { try { URL.revokeObjectURL(_lmUrls[id]); } catch (e) {} delete _lmUrls[id]; }
+            if (_lmCoverUrls[id]) { try { URL.revokeObjectURL(_lmCoverUrls[id]); } catch (e) {} delete _lmCoverUrls[id]; }
+            if (_musicCurrentTrack && _musicCurrentTrack.localId === id) { _musicStopAudio(); _musicPlaying = false; try { musicUpdateAllUI(_musicCurrentTrack); } catch (e) { _dbg('localDelUI', e); } }
+            musicRenderLocalTab();
+        }
+        async function _musicPlayLocal(t) {
+            const url = await _lmBlobUrl(t.localId).catch(() => '');
+            if (!url) { showToast('File lagu tidak ditemukan di perangkat'); return; }
+            if (_musicCurrentTrack !== t) return; // sudah pindah lagu
+            t.preview = url;
+            _musicPlayPreview(t);
+        }
         function musicPlayTrack(t) {
             _musicQueue = [t];
             _musicQueueIdx = 0;
@@ -4865,7 +5139,11 @@
             if (!t) return;
             _musicCurrentTrack = t;
             _musicPlaying = true;
-            if (_musicFullMode && t.title) {
+            if (t.isLocal) {
+                _musicStopAudio();
+                _musicStopYt();
+                _musicPlayLocal(t); // lagu dari HP: selalu diputar penuh dari file sendiri
+            } else if (_musicFullMode && t.title) {
                 _musicStopAudio();
                 _musicStopYt(); // hentikan video lagu sebelumnya & lepas referensi iframe lama
                 _musicPlayYt(t);
@@ -4874,7 +5152,7 @@
                 _musicPlayPreview(t);
             }
             musicUpdateAllUI(t);
-            musicAddToHistory(t);
+            if (!t.isLocal) musicAddToHistory(t);
             _musicUpdateModeChip();
         }
 
@@ -4890,7 +5168,7 @@
         }
         function _musicUpdateModeChip() {
             const chip = document.getElementById('musicModeChip');
-            if (chip) chip.innerText = _musicFullMode ? 'FULL' : '30s';
+            if (chip) chip.innerText = (_musicCurrentTrack && _musicCurrentTrack.isLocal) ? 'LOKAL' : (_musicFullMode ? 'FULL' : '30s');
         }
 
         // ===== BAGIKAN FILM / SERIAL (tautan langsung) =====
