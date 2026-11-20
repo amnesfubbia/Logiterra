@@ -900,11 +900,10 @@
         .music-card:active { background: #000000; transform: scale(0.98); }
 
         /* Music modal — labeled bottom nav (Home/Cari/Koleksi/Playlist) */
-        .music-bottom-nav { height: 62px !important; padding-top:4px; position:absolute !important; bottom:0; left:0; right:0; z-index:40 !important; }
-        .music-nav-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; cursor:pointer; color:#666; }
-        .music-nav-item i { font-size:24px; color:#666; transition:color 0.2s; }
-        .music-nav-item span { font-size:10px; font-weight:600; color:#666; transition:color 0.2s; }
-        .music-nav-item.music-nav-active i, .music-nav-item.music-nav-active span { color:#fff; }
+        .music-bottom-nav { height: 52px !important; padding: 0 !important; position:absolute !important; bottom:0; left:0; right:0; z-index:40 !important; }
+        .music-nav-item { flex:1; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#a8a8a8; -webkit-tap-highlight-color:transparent; }
+        .music-nav-item i { font-size:24px; color:#a8a8a8; transition:color 0.3s; }
+        .music-nav-item.music-nav-active i { color:#fff; }
         .music-pill { flex-shrink:0; padding:8px 18px; border-radius:20px; background:#1a1a1a; color:#888; font-size:12px; font-weight:700; cursor:pointer; border:1px solid #1e1e1e; }
         .music-pill.music-pill-active { background:#fff; color:#000; border-color:#fff; }
         .music-koleksi-row { display:flex; align-items:center; gap:14px; padding:13px 0; border-bottom:1px solid #1a1a1a; cursor:pointer; }
@@ -3269,6 +3268,12 @@
                     <div id="musicHeroDots" style="display:flex;justify-content:center;gap:6px;margin-top:10px"></div>
                 </div>
 
+                <!-- Baru Diputar (riwayat putar, tersembunyi kalau masih kosong) -->
+                <div id="musicHistorySection" style="display:none;margin-bottom:26px">
+                    <div style="padding:0 15px 12px"><span style="font-size:16px;font-weight:800;color:#fff">Baru Diputar</span></div>
+                    <div id="musicHistoryScroll" style="display:flex;gap:14px;overflow-x:auto;padding:0 15px;scrollbar-width:none"></div>
+                </div>
+
                 <!-- Rekomendasi -->
                 <div style="margin-bottom:28px">
                     <div style="padding:0 15px 12px"><span class="music-section-label"><i class="fa-solid fa-tower-broadcast" style="margin-right:6px"></i>Rekomendasi</span></div>
@@ -3343,9 +3348,12 @@
 
         <!-- ===== PLAYLIST TAB (browse semua playlist) ===== -->
         <div id="musicPlaylistTab" style="display:none;flex:1;flex-direction:column;overflow:hidden">
-            <div style="padding:16px 15px 10px;flex-shrink:0">
-                <div style="font-size:28px;font-weight:800;color:#fff">Playlist</div>
-                <div id="musicPlaylistCount" style="font-size:12px;color:#666;margin-top:2px"></div>
+            <div style="padding:16px 15px 10px;flex-shrink:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+                <div style="min-width:0">
+                    <div style="font-size:28px;font-weight:800;color:#fff">Playlist</div>
+                    <div id="musicPlaylistCount" style="font-size:12px;color:#666;margin-top:2px"></div>
+                </div>
+                <i class="fa-solid fa-ellipsis-vertical" onclick="musicShowPlaylistMenu()" style="color:#fff;font-size:18px;padding:8px;margin-top:2px;cursor:pointer;flex-shrink:0"></i>
             </div>
             <div id="musicPlaylistGrid" style="flex:1;overflow-y:auto;padding:6px 15px 80px;display:grid;grid-template-columns:1fr 1fr;gap:14px"></div>
         </div>
@@ -3379,12 +3387,12 @@
 
         <!-- ===== PROFILE TAB ===== -->
         <!-- ===== PLAYLIST DETAIL SCREEN ===== -->
-        <div id="musicPlaylistDetail" style="display:none;position:absolute;top:0;left:0;right:0;bottom:62px;z-index:30;background:#000;flex-direction:column;overflow:hidden">
+        <div id="musicPlaylistDetail" style="display:none;position:absolute;top:0;left:0;right:0;bottom:52px;z-index:30;background:#000;flex-direction:column;overflow:hidden">
             <div style="flex:1;overflow-y:auto;padding-bottom:80px">
                 <div id="musicPlDetailHero" style="position:relative;padding:56px 0 20px;background:linear-gradient(to bottom,#2a2a2a,#000)">
                     <div style="position:absolute;top:16px;left:15px;right:15px;display:flex;justify-content:space-between">
                         <i class="fa-solid fa-chevron-left btn-icon bk-ghost" onclick="musicClosePlaylistDetail()"></i>
-                        <i class="fa-solid fa-ellipsis" style="font-size:18px;color:#fff;cursor:pointer;padding:6px"></i>
+                        <i class="fa-solid fa-ellipsis" onclick="musicPlaylistDetailMenu()" style="font-size:18px;color:#fff;cursor:pointer;padding:6px"></i>
                     </div>
                     <div style="display:flex;justify-content:center">
                         <div id="musicPlDetailArt" style="width:200px;height:200px;border-radius:12px;background-color:#1a1a1a;background-size:cover;background-position:center;box-shadow:0 14px 36px rgba(0,0,0,0.65)"></div>
@@ -3407,7 +3415,7 @@
         </div>
 
         <!-- ===== ALBUM DETAIL SCREEN ===== -->
-        <div id="musicAlbumDetail" style="display:none;position:absolute;top:0;left:0;right:0;bottom:62px;z-index:30;background:#000;flex-direction:column;overflow:hidden">
+        <div id="musicAlbumDetail" style="display:none;position:absolute;top:0;left:0;right:0;bottom:52px;z-index:30;background:#000;flex-direction:column;overflow:hidden">
             <div style="flex:1;overflow-y:auto;padding-bottom:80px">
                 <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 15px 0">
                     <i class="fa-solid fa-chevron-left btn-icon bk-ghost" onclick="musicCloseAlbumDetail()"></i>
@@ -3432,7 +3440,7 @@
         </div>
 
         <!-- ===== ARTIST PROFILE SCREEN ===== -->
-        <div id="musicArtistProfile" style="display:none;position:absolute;top:0;left:0;right:0;bottom:62px;z-index:30;background:#000;flex-direction:column;overflow:hidden">
+        <div id="musicArtistProfile" style="display:none;position:absolute;top:0;left:0;right:0;bottom:52px;z-index:30;background:#000;flex-direction:column;overflow:hidden">
             <div style="flex:1;overflow-y:auto;padding-bottom:80px">
                 <div style="position:relative;height:230px;background:#141414">
                     <div id="musicArtistBg" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#222,#111)">
@@ -3456,11 +3464,15 @@
                     <div style="padding:0 15px 12px"><span style="font-size:15px;font-weight:800;color:#fff">Album</span></div>
                     <div id="musicArtistAlbums" style="display:flex;gap:14px;overflow-x:auto;padding:0 15px;scrollbar-width:none"></div>
                 </div>
+                <div id="musicArtistSimilarWrap" style="display:none;padding:22px 0 0">
+                    <div style="padding:0 15px 12px"><span style="font-size:15px;font-weight:800;color:#fff">Artis Serupa</span></div>
+                    <div id="musicArtistSimilar" style="display:flex;gap:14px;overflow-x:auto;padding:0 15px;scrollbar-width:none"></div>
+                </div>
             </div>
         </div>
 
         <!-- ===== EQUALIZER SCREEN ===== -->
-        <div id="musicEqScreen" style="display:none;position:absolute;top:0;left:0;right:0;bottom:62px;z-index:30;background:#000;flex-direction:column;overflow:hidden">
+        <div id="musicEqScreen" style="display:none;position:absolute;top:0;left:0;right:0;bottom:52px;z-index:30;background:#000;flex-direction:column;overflow:hidden">
             <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 15px 4px;flex-shrink:0">
                 <div style="display:flex;align-items:center;gap:14px">
                     <i class="fa-solid fa-chevron-left btn-icon bk-none" onclick="musicCloseEqScreen()"></i>
@@ -3490,7 +3502,7 @@
         </div>
 
         <!-- ===== MINI PLAYER (sticky, above nav) ===== -->
-        <div id="musicMiniPlayer" onclick="musicOpenFullPlayer()" style="display:none;position:absolute;bottom:64px;left:0;right:0;background:#1e1e1e;cursor:pointer;z-index:50;border-top:1px solid #2a2a2a">
+        <div id="musicMiniPlayer" onclick="musicOpenFullPlayer()" style="display:none;position:absolute;bottom:54px;left:0;right:0;background:#1e1e1e;cursor:pointer;z-index:50;border-top:1px solid #2a2a2a">
             <div id="musicMiniProgress" style="height:2px;background:#ccc;width:0%;transition:width 0.3s linear"></div>
             <div style="display:flex;align-items:center;gap:12px;padding:10px 16px">
                 <img id="musicMiniArt" src="" style="width:42px;height:42px;border-radius:8px;object-fit:cover;background:#2a2a2a;flex-shrink:0">
@@ -3507,7 +3519,7 @@
         </div>
 
         <!-- ===== FULL PLAYER MODAL ===== -->
-        <div id="musicFullPlayer" style="display:none;position:absolute;top:0;left:0;right:0;bottom:62px;z-index:30;background:#000;flex-direction:column;overflow:hidden">
+        <div id="musicFullPlayer" style="display:none;position:absolute;top:0;left:0;right:0;bottom:52px;z-index:30;background:#000;flex-direction:column;overflow:hidden">
             <div id="musicFullPlayerBg" style="position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(60px) brightness(0.25);transform:scale(1.3);transition:background-image 0.8s ease"></div>
             <div style="position:relative;z-index:2;display:flex;flex-direction:column;height:100%;padding:0 0 10px">
                 <!-- Top bar -->
@@ -3580,17 +3592,29 @@
                 </div>
             </div>
 
-            <!-- Bottom sheet panels -->
-            <div id="musicPanelOverlay" onclick="musicClosePanel()" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,0.6);z-index:70"></div>
-            <div id="musicPanel" style="display:none;position:absolute;left:0;right:0;bottom:0;max-height:72%;background:#181818;border-radius:20px 20px 0 0;z-index:71;flex-direction:column;overflow:hidden">
+        </div>
+
+        <!-- Panel bawah (Antrean / Lirik / Timer tidur / Filter genre). Ada di level modal supaya juga muncul di tab Cari. Kotaknya sama dengan pemutar penuh (di atas navigasi). -->
+        <div id="musicPanelHost" style="position:absolute;top:0;left:0;right:0;bottom:52px;z-index:70;pointer-events:none">
+            
+            <div id="musicPanelOverlay" onclick="musicClosePanel()" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,0.6);z-index:70;pointer-events:auto"></div>
+            <div id="musicPanel" style="display:none;position:absolute;left:0;right:0;bottom:0;max-height:72%;background:#181818;border-radius:20px 20px 0 0;z-index:71;flex-direction:column;overflow:hidden;pointer-events:auto">
                 <div style="width:36px;height:4px;background:#333;border-radius:2px;margin:12px auto 4px"></div>
                 <div id="musicPanelTitle" style="text-align:center;font-size:15px;font-weight:800;color:#fff;padding:6px 0 14px"></div>
                 <div id="musicPanelBody" style="flex:1;overflow-y:auto;padding:0 15px 28px"></div>
             </div>
         </div>
 
+        <!-- Menu lagu: Putar selanjutnya / Tambah ke antrean / Suka -->
+        <div id="musicMenuOverlay" onclick="musicCloseTrackMenu()" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,0.6);z-index:80"></div>
+        <div id="musicMenuSheet" style="display:none;position:absolute;left:0;right:0;bottom:0;background:#181818;border-radius:20px 20px 0 0;z-index:81;flex-direction:column;overflow:hidden;max-height:78%">
+            <div style="width:36px;height:4px;background:#333;border-radius:2px;margin:12px auto 10px;flex-shrink:0"></div>
+            <div id="musicMenuHead" style="display:flex;align-items:center;gap:12px;padding:0 15px 12px;border-bottom:1px solid #222;flex-shrink:0"></div>
+            <div id="musicMenuBody" style="padding:6px 15px 24px;overflow-y:auto"></div>
+        </div>
+
         <!-- Music nav tab bar (Home / Cari / Koleksi / Playlist) -->
-        <div style="position:absolute;bottom:64px;left:0;right:0;height:0" id="musicNavSpacer"></div>
+        <div style="position:absolute;bottom:54px;left:0;right:0;height:0" id="musicNavSpacer"></div>
         <nav class="bottom-nav music-bottom-nav" id="musicBottomNav" style="flex-shrink:0"></nav>
     </div>
 
@@ -3840,6 +3864,7 @@
             musicRenderNav('home');
             musicShowTab('home');
             musicLoadHomeContent();
+            _musicRestoreLast();
             musicRestoreMiniPlayer();
         }
         function closeMusicModal() {
@@ -3892,14 +3917,14 @@
             // 'profile' masih dianggap bagian dari Home (dibuka lewat avatar)
             const active = (activeTab === 'profile') ? 'home' : activeTab;
             el.innerHTML = MUSIC_NAV_ITEMS.map(item => `
-                <div class="music-nav-item ${item.tab === active ? 'music-nav-active' : ''}" onclick="musicShowTab('${item.tab}')">
+                <div class="music-nav-item ${item.tab === active ? 'music-nav-active' : ''}" aria-label="${item.label}" onclick="musicShowTab('${item.tab}')">
                     <i class="${item.icon}"></i>
-                    <span>${item.label}</span>
                 </div>`).join('');
         }
 
         // ---------- HOME CONTENT ----------
         async function musicLoadHomeContent() {
+            musicRenderHistory();
             musicRenderHeroCarousel();
             musicRenderRecoList();
             musicLoadHomePlaylistCard();
@@ -3914,6 +3939,7 @@
         // Rekomendasi — daftar gaya "radio" (riwayat jika ada, kalau belum ada pakai top hits)
         let _musicHomeQueues = { reco: [], newrelease: [] };
         function musicRadioRowHTML(t, i, section) {
+            _musicReg(t);
             return `<div style="display:flex;align-items:center;gap:14px;padding:11px 15px;cursor:pointer;border-bottom:1px solid #161616" onclick="musicPlayHomeRow('${section}',${i})">
                 <img loading="lazy" decoding="async" src="${t.artworkSmall}" onerror="musicImgFallback(this)" style="width:52px;height:52px;border-radius:10px;object-fit:cover;background:#1a1a1a;flex-shrink:0">
                 <div style="flex:1;overflow:hidden">
@@ -3924,7 +3950,7 @@
                     <div style="font-size:12px;color:#777;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.artist}</div>
                 </div>
                 <i class="fa-solid fa-arrow-down" onclick="event.stopPropagation()" style="color:#777;font-size:14px;padding:8px;flex-shrink:0"></i>
-                <i class="fa-solid fa-ellipsis-vertical" onclick="event.stopPropagation()" style="color:#777;font-size:14px;padding:8px;flex-shrink:0"></i>
+                <i class="fa-solid fa-ellipsis-vertical" onclick="event.stopPropagation();musicShowTrackMenu(${t.id})" style="color:#777;font-size:14px;padding:8px;flex-shrink:0"></i>
             </div>`;
         }
         function musicRecoGridCardHTML(t, i, section) {
@@ -4166,12 +4192,7 @@
         function musicHydratePlaylistArt(scope) {
             MUSIC_PLAYLISTS.forEach(p => musicApplyCollage(document.getElementById(`plCardBg-${p.id}-${scope}`), p));
         }
-        function musicRenderPlaylistTab() {
-            const cnt = document.getElementById('musicPlaylistCount');
-            if (cnt) cnt.textContent = `${MUSIC_PLAYLISTS.length} playlist`;
-            document.getElementById('musicPlaylistGrid').innerHTML = MUSIC_PLAYLISTS.map(p => musicPlaylistCardHTML(p, 'tab')).join('');
-            musicHydratePlaylistArt('tab');
-        }
+        // (musicRenderPlaylistTab ada di blok fitur musik di bawah — mendukung tampilan grid/daftar & playlist buatan sendiri)
         async function musicOpenPlaylistDetail(id) {
             const p = MUSIC_PLAYLISTS.find(x => x.id === id);
             if (!p) return;
@@ -4498,6 +4519,7 @@
             document.getElementById('musicArtistSongs').innerHTML = musicSkeletonListRows(5);
             document.getElementById('musicArtistAlbums').innerHTML = musicSkeletonCards(4);
             { const _ab = document.getElementById('musicArtistAbout'); if (_ab) { _ab.style.display = 'none'; _ab.innerHTML = ''; } }
+            { const _sw = document.getElementById('musicArtistSimilarWrap'); if (_sw) _sw.style.display = 'none'; }
             try {
                 const [songRes, albumRes] = await Promise.all([
                     fetch(`${ITUNES_API}/lookup?id=${artistId}&entity=song&limit=15`).then(r => r.json()),
@@ -4511,6 +4533,7 @@
                     .slice(0, 30);
                 _musicLoadArtistAbout(artistName, albums);
                 _musicArtistSongs = songs;
+                _musicLoadSimilarArtists(artistId, artistName, songs[0] && songs[0].genre);
                 if (songs.length && songs[0].artwork) {
                     const bg = document.getElementById('musicArtistBg');
                     bg.style.backgroundImage = `url(${songs[0].artwork})`;
@@ -4639,6 +4662,7 @@
             });
         }
         function musicListItemHTML(t, idx) {
+            _musicReg(t);
             const isLiked = musicIsLiked(t.id);
             const isPlaying = _musicCurrentTrack && _musicCurrentTrack.id === t.id;
             return `<div style="display:flex;align-items:center;gap:12px;padding:9px 15px;cursor:pointer;${isPlaying?'background:#111':''}"
@@ -4648,7 +4672,8 @@
                     <div style="font-size:13px;font-weight:600;color:${isPlaying?'#fff':'#ccc'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.title}</div>
                     <div style="font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.artist}</div>
                 </div>
-                <i class="fa-${isLiked?'solid':'regular'} fa-heart" style="color:${isLiked?'#fff':'#444'};font-size:15px;padding:6px" onclick="event.stopPropagation();musicToggleLikeById(${t.id})"></i>
+                <i class="fa-${isLiked?'solid':'regular'} fa-heart" data-lk="${t.id}" style="color:${isLiked?'#fff':'#444'};font-size:15px;padding:6px" onclick="event.stopPropagation();musicToggleLikeById(${t.id})"></i>
+                <i class="fa-solid fa-ellipsis-vertical" style="color:#666;font-size:15px;padding:6px" onclick="event.stopPropagation();musicShowTrackMenu(${t.id})"></i>
             </div>`;
         }
 
@@ -4898,6 +4923,7 @@
             musicPlayCurrentQueueItem();
         }
         function musicPlayFromQueue(idx) {
+            if (_musicNextUp.q === _musicQueue) _musicNextUp.ids = [];
             _musicQueueIdx = idx;
             musicPlayCurrentQueueItem();
         }
@@ -5009,12 +5035,15 @@
             if (fp) fp.innerHTML = playing
                 ? '<i class="fa-solid fa-pause" style="color:#111;font-size:24px"></i>'
                 : '<i class="fa-solid fa-play" style="color:#111;font-size:24px;margin-left:3px"></i>';
+            _musicMSTouch();
         }
         // Putar lagu penuh via embed YouTube
+        let _musicYtReq = 0; // nomor permintaan; naik tiap _musicStopYt supaya pencarian lama dibatalkan
         async function _musicPlayYt(t) {
+            const _req = ++_musicYtReq;
             const vidId = await _musicSearchYt(t);
-            // Pengguna sudah pindah lagu selama pencarian berlangsung → batalkan
-            if (_musicCurrentTrack !== t) return;
+            // Pengguna sudah pindah lagu / pindah ke mode 30 detik selama pencarian berlangsung → batalkan
+            if (_musicCurrentTrack !== t || _req !== _musicYtReq) return;
             if (!vidId) {
                 showToast(_musicYtErr === 'quota' ? 'Kuota YouTube hari ini habis — pakai preview 30 detik'
                     : _musicYtErr ? 'Server lagu penuh tidak merespons — pakai preview 30 detik'
@@ -5036,6 +5065,7 @@
             f.src = `https://www.youtube.com/embed/${vidId}?enablejsapi=1&widgetid=1&autoplay=1&playsinline=1&controls=0&fs=0&rel=0&modestbranding=1&iv_load_policy=3`;
             ph.appendChild(f);
             _musicFrameWin = f.contentWindow;
+            _musicMSTouch();
             _musicShowYtInPlayer(); // pastikan langsung terlihat kalau pemutar penuh sedang terbuka
             // Jabat tangan "listening" supaya YouTube mengirim event (waktu, durasi, status),
             // lalu atur volume & kecepatan begitu sinyal pertama diterima.
@@ -5062,6 +5092,8 @@
             }, 12000);
         }
         function _musicStopYt() {
+            _musicYtReq++;
+            _musicKeepAlive(false);
             if (_musicYtFailTimer) { clearTimeout(_musicYtFailTimer); _musicYtFailTimer = null; }
             _musicStopPoll();
             const ph = document.getElementById('musicYtPlayer');
@@ -5137,6 +5169,7 @@
         function musicPlayCurrentQueueItem() {
             const t = _musicQueue[_musicQueueIdx];
             if (!t) return;
+            _musicResumePending = false;
             _musicCurrentTrack = t;
             _musicPlaying = true;
             if (t.isLocal) {
@@ -5152,8 +5185,9 @@
                 _musicPlayPreview(t);
             }
             musicUpdateAllUI(t);
-            if (!t.isLocal) musicAddToHistory(t);
+            if (!t.isLocal) { musicAddToHistory(t); _musicSaveLast(); _musicScheduleCount(t); }
             _musicUpdateModeChip();
+            _musicMSTouch();
         }
 
         function musicToggleFullMode() {
@@ -5260,24 +5294,28 @@
         function musicUpdateAllUI(t) {
             const isLiked = musicIsLiked(t.id);
             // Mini player
-            document.getElementById('musicMiniPlayer').style.display = 'block';
+            { const _fpo = document.getElementById('musicFullPlayer');
+              document.getElementById('musicMiniPlayer').style.display = (_fpo && _fpo.style.display === 'flex') ? 'none' : 'block'; }
             document.getElementById('musicMiniArt').src = t.artworkSmall;
             document.getElementById('musicMiniTitle').textContent = t.title;
             document.getElementById('musicMiniArtist').textContent = t.artist;
-            document.getElementById('musicMiniPlayBtn').className = 'fa-solid fa-pause';
+            document.getElementById('musicMiniPlayBtn').className = 'fa-solid ' + (_musicPlaying ? 'fa-pause' : 'fa-play');
             document.getElementById('musicMiniLikeBtn').className = isLiked ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
             document.getElementById('musicMiniLikeBtn').style.color = isLiked ? '#fff' : '#888';
             // Full player
             document.getElementById('musicFullArt').src = t.artwork;
             document.getElementById('musicFullTitle').textContent = t.title;
             document.getElementById('musicFullArtist').textContent = t.artist;
-            document.getElementById('musicFullPlayBtn').innerHTML = '<i class="fa-solid fa-pause" style="color:#111;font-size:24px"></i>';
+            document.getElementById('musicFullPlayBtn').innerHTML = _musicPlaying
+                ? '<i class="fa-solid fa-pause" style="color:#111;font-size:24px"></i>'
+                : '<i class="fa-solid fa-play" style="color:#111;font-size:24px;margin-left:3px"></i>';
             document.getElementById('musicFullLikeBtn').className = isLiked ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
             document.getElementById('musicFullLikeBtn').style.color = isLiked ? '#fff' : '#666';
             document.getElementById('musicFullPlayerBg').style.backgroundImage = `url('${t.artwork}')`;
         }
 
         function musicTogglePlay() {
+            if (_musicResumePending) { musicPlayCurrentQueueItem(); return; } // lagu terakhir dipulihkan: ketukan play pertama memulainya
             if (_musicFullMode && _musicFrameWin) {
                 // Mode lagu penuh — keputusan play/pause berdasar status asli player YouTube
                 // (bukan cuma tebakan lokal), dan perintah diulang sekali kalau belum dituruti.
@@ -5306,6 +5344,7 @@
                 document.getElementById('musicMiniPlayBtn').className = 'fa-solid fa-pause';
                 document.getElementById('musicFullPlayBtn').innerHTML = '<i class="fa-solid fa-pause" style="color:#111;font-size:24px"></i>';
             }
+            _musicMSTouch();
         }
 
         // ---------- AUDIO DUCKING — musik auto-pause saat trailer/streaming/reels/TV/livesport main,
@@ -5316,6 +5355,7 @@
                 musicTogglePlay();
                 _musicDuckedByOther = true;
             }
+            _musicMSClear(); // sumber suara lain mulai: lepas kontrol layar kunci milik musik
         }
         function musicResumeFromDuck() {
             if (_musicDuckedByOther && (_musicAudio || _musicFrameWin) && !_musicPlaying) {
@@ -5326,6 +5366,14 @@
 
         function musicNext() {
             if (!_musicQueue.length) return;
+            // Lagu yang ditandai "Putar selanjutnya" didahulukan (juga saat acak aktif)
+            if (_musicNextUp.q === _musicQueue) {
+                while (_musicNextUp.ids.length) {
+                    const nid = _musicNextUp.ids.shift();
+                    const ni = _musicQueue.findIndex(x => x.id === nid);
+                    if (ni >= 0) { _musicQueueIdx = ni; musicPlayCurrentQueueItem(); return; }
+                }
+            }
             if (_musicShuffle) {
                 _musicQueueIdx = Math.floor(Math.random() * _musicQueue.length);
             } else {
@@ -5490,10 +5538,12 @@
             if (idx >= 0) {
                 liked.splice(idx, 1);
             } else {
-                const t = trackObj || _musicQueue.find(x => x.id === id) || _musicCurrentTrack;
+                const t = trackObj || _musicTrackReg[id] || _musicQueue.find(x => x.id === id)
+                    || ((_musicCurrentTrack && _musicCurrentTrack.id === id) ? _musicCurrentTrack : null);
                 if (t) liked.unshift(t);
             }
             localStorage.setItem(_musicLikedKey, JSON.stringify(liked));
+            _musicRefreshLikeUI(id);
             // Refresh UI
             if (_musicCurrentTrack && _musicCurrentTrack.id === id) musicUpdateAllUI(_musicCurrentTrack);
             if (document.getElementById('musicSearchTab').style.display === 'flex') {
@@ -5509,6 +5559,628 @@
             hist.unshift(t);
             hist = hist.slice(0, 30);
             localStorage.setItem(_musicHistoryKey, JSON.stringify(hist));
+            try { musicRenderHistory(); } catch (e) { _warn('musicRenderHistory', e); }
+        }
+
+        // ---------- REGISTRY TRACK, LAGU DISUKAI, BARU DIPUTAR, MENU LAGU, ANTREAN ----------
+        const _musicTrackReg = {};
+        function _musicReg(t) { if (t && t.id != null) _musicTrackReg[t.id] = t; return t; }
+        const _mEsc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+        function _musicGetLiked() { try { return JSON.parse(localStorage.getItem(_musicLikedKey) || '[]'); } catch (e) { return []; } }
+        function _musicGetHistory() { try { return JSON.parse(localStorage.getItem(_musicHistoryKey) || '[]'); } catch (e) { return []; } }
+
+        // -- Lagu Disukai
+        function _musicLikedCardHTML() {
+            const n = _musicGetLiked().length;
+            return `<div onclick="musicOpenLikedDetail()" style="cursor:pointer;min-width:0">
+                <div style="width:100%;aspect-ratio:1;border-radius:12px;background:linear-gradient(135deg,#3a3a3a,#0d0d0d);display:flex;align-items:center;justify-content:center"><i class="fa-solid fa-heart" style="font-size:34px;color:#fff"></i></div>
+                <div style="margin-top:8px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Lagu Disukai</div>
+                <div style="font-size:11px;color:#777;margin-top:2px">${n} lagu</div>
+            </div>`;
+        }
+        function musicOpenLikedDetail() {
+            document.getElementById('musicPlaylistDetail').style.display = 'flex';
+            history.pushState({view:'music', tab:'playlistDetail'}, '');
+            musicRenderLikedDetail();
+        }
+        function musicRenderLikedDetail() {
+            const tracks = _musicGetLiked();
+            _musicPlaylistDetail = { id:'liked', title:'Lagu Disukai', tracks };
+            const art = document.getElementById('musicPlDetailArt'), hero = document.getElementById('musicPlDetailHero');
+            art.style.display = '';
+            document.getElementById('musicPlDetailTitle').textContent = 'Lagu Disukai';
+            document.getElementById('musicPlDetailSub').textContent = 'Koleksi pribadi';
+            const tot = tracks.reduce((a, t) => a + (t.duration || 0), 0);
+            const h = Math.floor(tot / 3600), m = Math.floor((tot % 3600) / 60);
+            document.getElementById('musicPlDetailMeta').textContent = `${tracks.length} lagu${tot ? ' · ' + (h ? h + ' j ' : '') + m + ' mnt' : ''}`;
+            if (hero) hero.style.background = 'linear-gradient(to bottom,#2a2a2a,#000)';
+            if (tracks[0]) {
+                art.innerHTML = '';
+                art.style.backgroundImage = `url(${tracks[0].artwork || tracks[0].artworkSmall})`;
+                _musicCoverColor(tracks[0].artwork || tracks[0].artworkSmall).then(c => {
+                    if (c && hero && _musicPlaylistDetail && _musicPlaylistDetail.id === 'liked') hero.style.background = `linear-gradient(to bottom, rgb(${Math.round(c[0] * 0.7)},${Math.round(c[1] * 0.7)},${Math.round(c[2] * 0.7)}) 0%, #000 100%)`;
+                });
+            } else {
+                art.style.backgroundImage = '';
+                art.innerHTML = '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center"><i class="fa-solid fa-heart" style="font-size:54px;color:#444"></i></div>';
+            }
+            document.getElementById('musicPlDetailList').innerHTML = tracks.length
+                ? tracks.map((t, i) => musicPlaylistRowHTML(t, i, `musicPlayPlaylistDetailAt(${i})`)).join('')
+                : '<div style="text-align:center;padding:40px 15px;color:#444;font-size:13px;line-height:1.7">Belum ada lagu disukai.<br>Ketuk ikon hati pada lagu untuk menyimpannya di sini.</div>';
+        }
+        function _musicRefreshLikeUI(id) {
+            const on = musicIsLiked(id);
+            document.querySelectorAll('[data-lk="' + id + '"]').forEach(el => {
+                el.className = `fa-${on ? 'solid' : 'regular'} fa-heart`;
+                el.style.color = on ? '#fff' : '#444';
+            });
+            const det = document.getElementById('musicPlaylistDetail');
+            if (_musicPlaylistDetail && _musicPlaylistDetail.id === 'liked' && det && det.style.display === 'flex') musicRenderLikedDetail();
+            const pt = document.getElementById('musicPlaylistTab');
+            if (pt && pt.style.display === 'flex') musicRenderPlaylistTab();
+        }
+
+        // -- Baru Diputar (Home)
+        function musicRenderHistory() {
+            const sec = document.getElementById('musicHistorySection'), el = document.getElementById('musicHistoryScroll');
+            if (!sec || !el) return;
+            const hist = _musicGetHistory().slice(0, 12);
+            _musicHomeQueues.history = hist;
+            if (!hist.length) { sec.style.display = 'none'; el.innerHTML = ''; return; }
+            sec.style.display = 'block';
+            el.innerHTML = hist.map((t, i) => `
+                <div onclick="musicPlayHomeRow('history',${i})" style="flex-shrink:0;width:130px;cursor:pointer">
+                    <div style="width:130px;height:130px;border-radius:10px;overflow:hidden;background:#1a1a1a">
+                        <img src="${_mEsc(t.artwork || t.artworkSmall)}" loading="lazy" onerror="musicImgFallback(this)" style="width:100%;height:100%;object-fit:cover">
+                    </div>
+                    <div style="margin-top:7px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_mEsc(t.title)}</div>
+                    <div style="font-size:10px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_mEsc(t.artist)}</div>
+                </div>`).join('');
+        }
+
+        // -- Antrean: salin dulu supaya daftar sumber (playlist/album/pencarian) tidak ikut berubah
+        let _musicQueueOwned = null;
+        let _musicNextUp = { q: null, ids: [] };
+        function _musicQueueOwn() {
+            if (_musicQueueOwned !== _musicQueue) {
+                _musicQueue = _musicQueue.slice();
+                _musicQueueOwned = _musicQueue;
+            }
+            return _musicQueue;
+        }
+        function _musicQueueAdd(t, next) {
+            if (!t) return;
+            if (!_musicQueue.length) { musicPlayTrack(t); return; }
+            const cur = _musicQueue[_musicQueueIdx];
+            if (cur && cur.id === t.id) { showToast('Lagu ini sedang diputar'); return; }
+            _musicQueueOwn();
+            if (_musicNextUp.q !== _musicQueue) _musicNextUp = { q: _musicQueue, ids: [] };
+            const ex = _musicQueue.findIndex((x, i) => x.id === t.id && i !== _musicQueueIdx);
+            if (ex >= 0) { _musicQueue.splice(ex, 1); if (ex < _musicQueueIdx) _musicQueueIdx--; }
+            _musicNextUp.ids = _musicNextUp.ids.filter(id => id !== t.id);
+            if (next) {
+                let pos = _musicQueueIdx + 1;
+                while (pos < _musicQueue.length && _musicNextUp.ids.includes(_musicQueue[pos].id)) pos++;
+                _musicQueue.splice(pos, 0, t);
+                _musicNextUp.ids.push(t.id);
+                showToast('Akan diputar selanjutnya');
+            } else {
+                _musicQueue.push(t);
+                showToast('Ditambahkan ke antrean');
+            }
+        }
+        function musicMoveInQueue(i, dir) {
+            if (i === _musicQueueIdx) return;
+            let j = i + dir;
+            if (j === _musicQueueIdx) j += dir;
+            if (j < 0 || j >= _musicQueue.length) return;
+            _musicQueueOwn();
+            const tmp = _musicQueue[i]; _musicQueue[i] = _musicQueue[j]; _musicQueue[j] = tmp;
+            musicShowPanel('queue');
+        }
+
+        // ---------- LEMBAR BAWAH UMUM (menu lagu, menu playlist, input nama, rekap) ----------
+        function _musicSheetOpen(headHTML, bodyHTML) {
+            const hd = document.getElementById('musicMenuHead');
+            hd.innerHTML = headHTML || '';
+            hd.style.display = headHTML ? 'flex' : 'none';
+            document.getElementById('musicMenuBody').innerHTML = bodyHTML;
+            document.getElementById('musicMenuBody').scrollTop = 0;
+            document.getElementById('musicMenuOverlay').style.display = 'block';
+            document.getElementById('musicMenuSheet').style.display = 'flex';
+        }
+        function musicCloseTrackMenu() {
+            document.getElementById('musicMenuOverlay').style.display = 'none';
+            document.getElementById('musicMenuSheet').style.display = 'none';
+        }
+        const _musicSheetTitle = txt => `<div style="flex:1;font-size:16px;font-weight:800;color:#fff">${_mEsc(txt)}</div>`;
+        const _musicTrackHead = t => `
+            <img src="${_mEsc(t.artworkSmall)}" onerror="musicImgFallback(this)" style="width:44px;height:44px;border-radius:7px;object-fit:cover;background:#1a1a1a;flex-shrink:0">
+            <div style="flex:1;overflow:hidden">
+                <div style="font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_mEsc(t.title)}</div>
+                <div style="font-size:12px;color:#777;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_mEsc(t.artist)}</div>
+            </div>`;
+        function _musicSheetRow(icon, label, js, opt) {
+            opt = opt || {};
+            const col = opt.color || '#fff';
+            return `<div onclick="${js}" style="display:flex;align-items:center;gap:16px;padding:14px 0;cursor:pointer;font-size:14px;font-weight:600;color:${col}">
+                <i class="${icon}" style="width:20px;text-align:center;color:${opt.color || '#aaa'};font-size:16px"></i>
+                <span style="flex:1">${label}</span>${opt.check ? '<i class="fa-solid fa-check" style="color:#fff;font-size:14px"></i>' : ''}</div>`;
+        }
+        const _musicInputCSS = 'flex:1;min-width:0;background:#222;border:none;outline:none;color:#fff;font-size:14px;padding:12px 14px;border-radius:12px';
+        const _musicBtnCSS = 'flex-shrink:0;background:#fff;color:#000;font-size:13px;font-weight:800;padding:0 18px;border-radius:12px;display:flex;align-items:center;cursor:pointer';
+
+        // -- Menu lagu
+        let _musicMenuTrack = null;
+        function musicShowTrackMenu(id) {
+            const t = _musicTrackReg[id];
+            if (!t) return;
+            _musicMenuTrack = t;
+            const liked = musicIsLiked(t.id);
+            const det = document.getElementById('musicPlaylistDetail');
+            const inUpl = !!(det && det.style.display === 'flex' && _musicPlaylistDetail && String(_musicPlaylistDetail.id).startsWith('upl:')
+                && _musicPlaylistDetail.tracks.some(x => x.id === t.id));
+            _musicSheetOpen(_musicTrackHead(t),
+                _musicSheetRow('fa-solid fa-forward', 'Putar selanjutnya', "musicMenuAction('next')") +
+                _musicSheetRow('fa-solid fa-list-ul', 'Tambah ke antrean', "musicMenuAction('add')") +
+                _musicSheetRow('fa-solid fa-circle-plus', 'Tambah ke playlist', 'musicShowAddToPlaylist()') +
+                _musicSheetRow('fa-solid fa-tower-broadcast', 'Mulai radio dari lagu ini', "musicMenuAction('radio')") +
+                _musicSheetRow(`fa-${liked ? 'solid' : 'regular'} fa-heart`, liked ? 'Hapus dari Lagu Disukai' : 'Tambah ke Lagu Disukai', "musicMenuAction('like')") +
+                (inUpl ? _musicSheetRow('fa-solid fa-trash', 'Hapus dari playlist ini', "musicMenuAction('rmupl')", { color: '#ff6b6b' }) : ''));
+        }
+        function musicMenuAction(act) {
+            const t = _musicMenuTrack;
+            musicCloseTrackMenu();
+            if (!t) return;
+            if (act === 'next') _musicQueueAdd(t, true);
+            else if (act === 'add') _musicQueueAdd(t, false);
+            else if (act === 'like') musicToggleLikeById(t.id, t);
+            else if (act === 'radio') musicStartRadio(t);
+            else if (act === 'rmupl') musicRemoveFromUPLDetail(t.id);
+        }
+
+        // -- Playlist buatan sendiri (disimpan di perangkat)
+        const _MUSIC_UPL_KEY = 'musicUserPlaylists';
+        function _musicGetUPL() { try { const a = JSON.parse(localStorage.getItem(_MUSIC_UPL_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+        function _musicSaveUPL(a) { try { localStorage.setItem(_MUSIC_UPL_KEY, JSON.stringify(a)); } catch (e) { showToast('Penyimpanan perangkat penuh'); } }
+        function _musicUplArt(pl) {
+            const urls = (pl.tracks || []).slice(0, 4).map(t => t.artworkSmall || t.artwork).filter(Boolean);
+            return urls.length ? { grid: true, html: musicCollageHTML(urls) }
+                : { grid: false, html: '<i class="fa-solid fa-record-vinyl" style="font-size:26px;color:#444"></i>' };
+        }
+        function _musicRefreshPlaylistViews() {
+            const pt = document.getElementById('musicPlaylistTab');
+            if (pt && pt.style.display === 'flex') musicRenderPlaylistTab();
+            const det = document.getElementById('musicPlaylistDetail');
+            if (det && det.style.display === 'flex' && _musicPlaylistDetail && String(_musicPlaylistDetail.id).startsWith('upl:')) musicRenderUserPlaylist(_musicPlaylistDetail.id.slice(4));
+        }
+        let _musicNewPlAdd = false;
+        function musicShowNewPlaylist(addTrack) {
+            _musicNewPlAdd = !!addTrack;
+            _musicSheetOpen(_musicSheetTitle('Playlist baru'),
+                `<div style="display:flex;gap:10px;padding:14px 0 6px">
+                    <input id="musicNewPlName" maxlength="40" placeholder="Nama playlist" autocomplete="off" style="${_musicInputCSS}" onkeydown="if(event.key==='Enter')musicSubmitNewPlaylist()">
+                    <div onclick="musicSubmitNewPlaylist()" style="${_musicBtnCSS}">Buat</div>
+                </div>`);
+            setTimeout(() => { const i = document.getElementById('musicNewPlName'); if (i) i.focus(); }, 80);
+        }
+        function musicSubmitNewPlaylist() {
+            const inp = document.getElementById('musicNewPlName');
+            const name = inp ? inp.value.trim().slice(0, 40) : '';
+            if (!name) { showToast('Isi nama playlist dulu'); return; }
+            const arr = _musicGetUPL();
+            const pl = { id: 'u' + Date.now().toString(36), title: name, tracks: [] };
+            if (_musicNewPlAdd && _musicMenuTrack) pl.tracks.push(_musicMenuTrack);
+            arr.unshift(pl);
+            _musicSaveUPL(arr);
+            musicCloseTrackMenu();
+            showToast(pl.tracks.length ? `Ditambahkan ke "${name}"` : `Playlist "${name}" dibuat`);
+            _musicNewPlAdd = false;
+            _musicRefreshPlaylistViews();
+        }
+        function musicShowAddToPlaylist() {
+            const t = _musicMenuTrack;
+            if (!t) return;
+            _musicNewPlAdd = true;
+            const arr = _musicGetUPL();
+            _musicSheetOpen(_musicTrackHead(t),
+                `<div style="font-size:12px;font-weight:800;color:#888;padding:12px 0 8px">Playlist baru</div>
+                <div style="display:flex;gap:10px;padding-bottom:10px">
+                    <input id="musicNewPlName" maxlength="40" placeholder="Nama playlist" autocomplete="off" style="${_musicInputCSS}" onkeydown="if(event.key==='Enter')musicSubmitNewPlaylist()">
+                    <div onclick="musicSubmitNewPlaylist()" style="${_musicBtnCSS}">Buat</div>
+                </div>` +
+                (arr.length ? `<div style="font-size:12px;font-weight:800;color:#888;padding:8px 0 0">Playlist kamu</div>` +
+                    arr.map(pl => _musicSheetRow('fa-solid fa-record-vinyl', `${_mEsc(pl.title)} <span style="color:#666;font-weight:600;font-size:12px">· ${pl.tracks.length} lagu</span>`, `musicAddTrackToUPL('${pl.id}')`)).join('') : ''));
+        }
+        function musicAddTrackToUPL(plId) {
+            const t = _musicMenuTrack;
+            const arr = _musicGetUPL();
+            const pl = arr.find(p => p.id === plId);
+            musicCloseTrackMenu();
+            if (!t || !pl) return;
+            if (pl.tracks.some(x => x.id === t.id)) { showToast(`Sudah ada di "${pl.title}"`); return; }
+            pl.tracks.push(t);
+            _musicSaveUPL(arr);
+            showToast(`Ditambahkan ke "${pl.title}"`);
+            _musicRefreshPlaylistViews();
+        }
+        function musicOpenUserPlaylist(id) {
+            if (!_musicGetUPL().some(p => p.id === id)) return;
+            document.getElementById('musicPlaylistDetail').style.display = 'flex';
+            history.pushState({view:'music', tab:'playlistDetail'}, '');
+            musicRenderUserPlaylist(id);
+        }
+        function musicRenderUserPlaylist(id) {
+            const pl = _musicGetUPL().find(p => p.id === id);
+            if (!pl) { musicClosePlaylistDetail(); return; }
+            _musicPlaylistDetail = { id: 'upl:' + id, title: pl.title, tracks: pl.tracks };
+            const art = document.getElementById('musicPlDetailArt'), hero = document.getElementById('musicPlDetailHero');
+            document.getElementById('musicPlDetailTitle').textContent = pl.title;
+            document.getElementById('musicPlDetailSub').textContent = 'Playlist buatanmu';
+            const tot = pl.tracks.reduce((a, t) => a + (t.duration || 0), 0);
+            const h = Math.floor(tot / 3600), m = Math.floor((tot % 3600) / 60);
+            document.getElementById('musicPlDetailMeta').textContent = `${pl.tracks.length} lagu${tot ? ' · ' + (h ? h + ' j ' : '') + m + ' mnt' : ''}`;
+            if (hero) hero.style.background = 'linear-gradient(to bottom,#2a2a2a,#000)';
+            art.style.backgroundImage = '';
+            const urls = pl.tracks.slice(0, 4).map(t => t.artwork || t.artworkSmall).filter(Boolean);
+            if (urls.length) {
+                art.style.display = 'grid'; art.style.gridTemplateColumns = '1fr 1fr'; art.style.gridTemplateRows = '1fr 1fr'; art.style.overflow = 'hidden';
+                art.innerHTML = musicCollageHTML(urls);
+            } else {
+                art.style.display = 'flex'; art.style.alignItems = 'center'; art.style.justifyContent = 'center';
+                art.innerHTML = '<i class="fa-solid fa-record-vinyl" style="font-size:54px;color:#444"></i>';
+            }
+            document.getElementById('musicPlDetailList').innerHTML = pl.tracks.length
+                ? pl.tracks.map((t, i) => musicPlaylistRowHTML(t, i, `musicPlayPlaylistDetailAt(${i})`)).join('')
+                : '<div style="text-align:center;padding:40px 15px;color:#444;font-size:13px;line-height:1.7">Playlist masih kosong.<br>Tambahkan lagu lewat ikon titik tiga pada lagu.</div>';
+        }
+        function musicRemoveFromUPLDetail(trackId) {
+            const d = _musicPlaylistDetail;
+            if (!d || !String(d.id).startsWith('upl:')) return;
+            const arr = _musicGetUPL();
+            const pl = arr.find(p => p.id === d.id.slice(4));
+            if (!pl) return;
+            pl.tracks = pl.tracks.filter(x => x.id !== trackId);
+            _musicSaveUPL(arr);
+            showToast('Dihapus dari playlist');
+            _musicRefreshPlaylistViews();
+        }
+        function musicPlaylistDetailMenu() {
+            const d = _musicPlaylistDetail;
+            if (!d || !String(d.id).startsWith('upl:')) return; // playlist bawaan & Lagu Disukai: tidak ada menu
+            const id = d.id.slice(4);
+            _musicSheetOpen(_musicSheetTitle(d.title),
+                _musicSheetRow('fa-solid fa-pen', 'Ganti nama', `musicShowRenameUPL('${id}')`) +
+                _musicSheetRow('fa-solid fa-trash', 'Hapus playlist', `musicShowDeleteUPL('${id}')`, { color: '#ff6b6b' }));
+        }
+        function musicShowRenameUPL(id) {
+            const pl = _musicGetUPL().find(p => p.id === id);
+            if (!pl) return;
+            _musicSheetOpen(_musicSheetTitle('Ganti nama'),
+                `<div style="display:flex;gap:10px;padding:14px 0 6px">
+                    <input id="musicRenamePl" maxlength="40" value="${_mEsc(pl.title)}" autocomplete="off" style="${_musicInputCSS}" onkeydown="if(event.key==='Enter')musicSubmitRenameUPL('${id}')">
+                    <div onclick="musicSubmitRenameUPL('${id}')" style="${_musicBtnCSS}">Simpan</div>
+                </div>`);
+            setTimeout(() => { const i = document.getElementById('musicRenamePl'); if (i) { i.focus(); i.select(); } }, 80);
+        }
+        function musicSubmitRenameUPL(id) {
+            const inp = document.getElementById('musicRenamePl');
+            const name = inp ? inp.value.trim().slice(0, 40) : '';
+            if (!name) { showToast('Nama tidak boleh kosong'); return; }
+            const arr = _musicGetUPL();
+            const pl = arr.find(p => p.id === id);
+            if (!pl) return;
+            pl.title = name;
+            _musicSaveUPL(arr);
+            musicCloseTrackMenu();
+            _musicRefreshPlaylistViews();
+        }
+        function musicShowDeleteUPL(id) {
+            const pl = _musicGetUPL().find(p => p.id === id);
+            if (!pl) return;
+            _musicSheetOpen(_musicSheetTitle(`Hapus "${pl.title}"?`),
+                `<div style="font-size:12px;color:#888;padding:12px 0 2px">Playlist ini dan isinya akan dihapus dari perangkat.</div>` +
+                _musicSheetRow('fa-solid fa-trash', 'Ya, hapus', `musicDeleteUPL('${id}')`, { color: '#ff6b6b' }) +
+                _musicSheetRow('fa-solid fa-xmark', 'Batal', 'musicCloseTrackMenu()'));
+        }
+        function musicDeleteUPL(id) {
+            _musicSaveUPL(_musicGetUPL().filter(p => p.id !== id));
+            musicCloseTrackMenu();
+            const det = document.getElementById('musicPlaylistDetail');
+            if (det && det.style.display === 'flex') musicClosePlaylistDetail();
+            showToast('Playlist dihapus');
+            _musicRefreshPlaylistViews();
+        }
+
+        // -- Tab Playlist: tampilan grid / daftar
+        function _musicPlView() { try { return localStorage.getItem('musicPlView') === 'list' ? 'list' : 'grid'; } catch (e) { return 'grid'; } }
+        function musicSetPlView(v) {
+            try { localStorage.setItem('musicPlView', v === 'list' ? 'list' : 'grid'); } catch (e) { _warn('musicSetPlView', e); }
+            musicCloseTrackMenu();
+            musicRenderPlaylistTab();
+        }
+        function musicShowPlaylistMenu() {
+            const v = _musicPlView();
+            _musicSheetOpen(_musicSheetTitle('Playlist'),
+                _musicSheetRow('fa-solid fa-table-cells-large', 'Tampilan grid', "musicSetPlView('grid')", { check: v === 'grid' }) +
+                _musicSheetRow('fa-solid fa-list', 'Tampilan daftar', "musicSetPlView('list')", { check: v === 'list' }) +
+                _musicSheetRow('fa-solid fa-circle-plus', 'Buat playlist baru', 'musicShowNewPlaylist()') +
+                _musicSheetRow('fa-solid fa-chart-simple', 'Rekap dengar', 'musicShowRecap()'));
+        }
+        function _musicPlListRow(click, artId, artCss, artInner, title, sub) {
+            return `<div onclick="${click}" style="display:flex;align-items:center;gap:14px;padding:8px 0;cursor:pointer;min-width:0">
+                <div ${artId ? `id="${artId}"` : ''} style="width:60px;height:60px;border-radius:10px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;${artCss}">${artInner}</div>
+                <div style="flex:1;min-width:0">
+                    <div style="font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_mEsc(title)}</div>
+                    <div style="font-size:12px;color:#777;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_mEsc(sub)}</div>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color:#444;font-size:12px;flex-shrink:0"></i>
+            </div>`;
+        }
+        function musicRenderPlaylistTab() {
+            const view = _musicPlView();
+            const upl = _musicGetUPL();
+            const cnt = document.getElementById('musicPlaylistCount');
+            if (cnt) cnt.textContent = `${MUSIC_PLAYLISTS.length + upl.length} playlist`;
+            const grid = document.getElementById('musicPlaylistGrid');
+            if (!grid) return;
+            const nLiked = _musicGetLiked().length;
+            if (view === 'list') {
+                grid.style.gridTemplateColumns = '1fr'; grid.style.gap = '2px'; grid.style.alignContent = 'start';
+                grid.innerHTML =
+                    _musicPlListRow('musicOpenLikedDetail()', '', 'background:linear-gradient(135deg,#3a3a3a,#0d0d0d)', '<i class="fa-solid fa-heart" style="font-size:22px;color:#fff"></i>', 'Lagu Disukai', `${nLiked} lagu`) +
+                    upl.map(pl => { const a = _musicUplArt(pl); return _musicPlListRow(`musicOpenUserPlaylist('${pl.id}')`, '', 'background:#1a1a1a;' + (a.grid ? 'display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr' : ''), a.html, pl.title, `${pl.tracks.length} lagu · buatanmu`); }).join('') +
+                    MUSIC_PLAYLISTS.map(p => _musicPlListRow(`musicOpenPlaylistDetail('${p.id}')`, `plCardBg-${p.id}-tab`, `background:${p.color}`, '', p.title, p.artists.join(', '))).join('');
+            } else {
+                grid.style.gridTemplateColumns = '1fr 1fr'; grid.style.gap = '14px'; grid.style.alignContent = '';
+                grid.innerHTML = _musicLikedCardHTML() +
+                    upl.map(pl => { const a = _musicUplArt(pl); return `<div onclick="musicOpenUserPlaylist('${pl.id}')" style="cursor:pointer;min-width:0">
+                        <div style="width:100%;aspect-ratio:1;border-radius:12px;background:#1a1a1a;overflow:hidden;display:${a.grid ? 'grid' : 'flex'};${a.grid ? 'grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr' : 'align-items:center;justify-content:center'}">${a.html}</div>
+                        <div style="margin-top:8px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_mEsc(pl.title)}</div>
+                        <div style="font-size:11px;color:#777;margin-top:2px">${pl.tracks.length} lagu · buatanmu</div>
+                    </div>`; }).join('') +
+                    MUSIC_PLAYLISTS.map(p => musicPlaylistCardHTML(p, 'tab')).join('');
+            }
+            musicHydratePlaylistArt('tab');
+        }
+
+        // -- Radio dari lagu & artis serupa (iTunes tidak punya "similar", jadi pendekatannya: artis yang sama + genre yang sama)
+        async function musicStartRadio(seed) {
+            if (!seed) return;
+            showToast('Menyiapkan radio…');
+            try {
+                const q = term => `${ITUNES_API}/search?term=${encodeURIComponent(term)}&media=music&entity=song&country=ID&lang=id_id&limit=`;
+                const [a, b] = await Promise.all([
+                    fetch(q(seed.artist) + '15').then(r => r.json()).then(d => d.results || []).catch(() => []),
+                    seed.genre ? fetch(q(seed.genre) + '40').then(r => r.json()).then(d => d.results || []).catch(() => []) : Promise.resolve([])
+                ]);
+                const seen = new Set([seed.id]);
+                const pool = [];
+                for (const r of [...a, ...b]) {
+                    if (!r.trackId || !r.previewUrl || seen.has(r.trackId)) continue;
+                    seen.add(r.trackId);
+                    pool.push(musicNormalize(r));
+                }
+                const mix = musicCapPerArtist(musicShuffleArr(pool), 3).slice(0, 30);
+                if (!mix.length) { showToast('Radio belum bisa dibuat, coba lagu lain'); return; }
+                _musicQueue = [seed, ...mix]; _musicQueueIdx = 0;
+                musicPlayCurrentQueueItem();
+                showToast('Radio: ' + seed.title);
+            } catch (e) { _warn('musicStartRadio', e); showToast('Radio gagal dimuat'); }
+        }
+        async function _musicLoadSimilarArtists(artistId, artistName, genre) {
+            const wrap = document.getElementById('musicArtistSimilarWrap'), el = document.getElementById('musicArtistSimilar');
+            if (!wrap || !el || !genre) return;
+            try {
+                const d = await fetch(`${ITUNES_API}/search?term=${encodeURIComponent(genre)}&media=music&entity=song&country=ID&lang=id_id&limit=60`).then(r => r.json());
+                const cur = document.getElementById('musicArtistName');
+                if (!cur || cur.textContent !== artistName) return; // pengguna sudah pindah profil
+                const seen = new Set([String(artistId)]), list = [];
+                for (const r of (d.results || [])) {
+                    if (!r.artistId || !r.artistName || r.artistName === artistName || seen.has(String(r.artistId))) continue;
+                    seen.add(String(r.artistId));
+                    list.push({ artistId: r.artistId, artistName: r.artistName });
+                    if (list.length >= 10) break;
+                }
+                if (!list.length) return;
+                el.innerHTML = list.map(a => `
+                    <div onclick="musicOpenArtistProfile(${a.artistId},'${(a.artistName || '').replace(/'/g, '&#39;')}')" style="flex-shrink:0;width:84px;text-align:center;cursor:pointer">
+                        <div class="music-avatar-ring" style="width:84px;height:84px;margin-bottom:8px">
+                            <div id="artistCircle-${a.artistId}-sim" class="music-avatar-ring-inner"><i class="fa-solid fa-user-music" style="font-size:30px;color:#444"></i></div>
+                        </div>
+                        <div style="font-size:11px;font-weight:600;color:#ccc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_mEsc(a.artistName)}</div>
+                    </div>`).join('');
+                wrap.style.display = 'block';
+                musicHydrateArtistArt(list, 'sim');
+            } catch (e) { _dbg('musicSimilarArtists', e); }
+        }
+
+        // -- Lirik bergerak (LRCLIB). Hanya untuk mode lagu penuh / lagu lokal: di preview 30 detik waktunya tidak sama dengan lagu aslinya.
+        const _musicLrcCache = {};
+        let _musicLyricIv = null;
+        function _musicParseLrc(txt) {
+            const out = [];
+            String(txt || '').split(/\r?\n/).forEach(line => {
+                const stamps = [...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+                if (!stamps.length) return;
+                const text = line.replace(/\[[^\]]*\]/g, '').trim();
+                stamps.forEach(m => out.push({ t: parseInt(m[1], 10) * 60 + parseFloat(m[2]), s: text }));
+            });
+            return out.sort((a, b) => a.t - b.t);
+        }
+        async function _musicGetSyncedLyrics(t) {
+            if (!t || !((_musicFullMode && _musicFrameWin) || t.isLocal)) return null;
+            const key = (t.isLocal ? 'L' : 'T') + t.id;
+            if (_musicLrcCache[key] !== undefined) return _musicLrcCache[key];
+            const ctl = new AbortController();
+            const to = setTimeout(() => ctl.abort(), 6000);
+            try {
+                const title = String(t.title || '').replace(/\(.*?\)/g, '').trim();
+                const r = await fetch(`https://lrclib.net/api/search?track_name=${encodeURIComponent(title)}&artist_name=${encodeURIComponent(t.artist || '')}`, { signal: ctl.signal });
+                const arr = await r.json();
+                let list = (Array.isArray(arr) ? arr : []).filter(x => x && x.syncedLyrics);
+                if (t.duration && t.duration > 40) {
+                    list = list.filter(x => !x.duration || Math.abs(x.duration - t.duration) <= 10)
+                        .sort((a, b) => Math.abs((a.duration || 0) - t.duration) - Math.abs((b.duration || 0) - t.duration));
+                }
+                const lines = list[0] ? _musicParseLrc(list[0].syncedLyrics) : [];
+                return (_musicLrcCache[key] = lines.length > 3 ? lines : null);
+            } catch (e) { return null; } finally { clearTimeout(to); }
+        }
+        function _musicRenderSyncedLyrics(body, lines, t) {
+            body.innerHTML = `<div style="padding:4px 0 8px">
+                <div style="font-size:14px;font-weight:800;color:#fff">${_mEsc(t.title)}</div>
+                <div style="font-size:12px;color:#666;margin:2px 0 14px">${_mEsc(t.artist)} · lirik bergerak</div>
+                ${lines.map((l, i) => `<div class="music-lrc" data-i="${i}" style="font-size:18px;font-weight:800;line-height:1.45;padding:7px 0;color:#555;transition:color .25s">${_mEsc(l.s) || '♪'}</div>`).join('')}
+                <div style="height:120px"></div></div>`;
+            if (_musicLyricIv) clearInterval(_musicLyricIv);
+            let cur = -1;
+            const tick = () => {
+                const panel = document.getElementById('musicPanel');
+                if (!panel || panel.style.display !== 'flex' || document.getElementById('musicPanelTitle').textContent !== 'Lirik' || _musicCurrentTrack !== t) {
+                    clearInterval(_musicLyricIv); _musicLyricIv = null; return;
+                }
+                const now = (_musicFullMode && _musicFrameWin) ? _dmCurTime : (_musicAudio ? _musicAudio.currentTime : 0);
+                let idx = -1;
+                for (let i = 0; i < lines.length; i++) { if (lines[i].t <= now + 0.25) idx = i; else break; }
+                if (idx === cur) return;
+                cur = idx;
+                body.querySelectorAll('.music-lrc').forEach(el => { el.style.color = (+el.dataset.i === idx) ? '#fff' : '#555'; });
+                const a = body.querySelector(`.music-lrc[data-i="${idx}"]`);
+                if (a) body.scrollTo({ top: a.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - body.clientHeight / 2 + a.clientHeight / 2, behavior: 'smooth' });
+            };
+            _musicLyricIv = setInterval(tick, 300);
+            tick();
+        }
+
+        // -- Rekap dengar: dihitung sejak fitur ini aktif (lagu dianggap diputar setelah 20 detik)
+        const _MUSIC_STATS_KEY = 'musicStats1';
+        function _musicGetStats() {
+            try { const s = JSON.parse(localStorage.getItem(_MUSIC_STATS_KEY) || 'null'); if (s && s.tracks && s.artists) return s; } catch (e) {}
+            return { since: Date.now(), n: 0, tracks: {}, artists: {} };
+        }
+        let _musicCountTimer = null;
+        function _musicScheduleCount(t) {
+            if (_musicCountTimer) clearTimeout(_musicCountTimer);
+            _musicCountTimer = setTimeout(() => {
+                _musicCountTimer = null;
+                if (_musicCurrentTrack && _musicCurrentTrack.id === t.id) _musicCountPlay(t);
+            }, 20000);
+        }
+        function _musicCountPlay(t) {
+            const s = _musicGetStats();
+            s.n++;
+            const e = s.tracks[t.id] || (s.tracks[t.id] = { t: t, n: 0 });
+            e.n++; e.t = t;
+            const k = t.artist || 'Unknown';
+            s.artists[k] = (s.artists[k] || 0) + 1;
+            const ids = Object.keys(s.tracks);
+            if (ids.length > 250) {
+                ids.sort((a, b) => s.tracks[a].n - s.tracks[b].n);
+                ids.slice(0, ids.length - 200).forEach(i => { delete s.tracks[i]; });
+            }
+            try { localStorage.setItem(_MUSIC_STATS_KEY, JSON.stringify(s)); } catch (e2) { _warn('musicCountPlay', e2); }
+        }
+        let _musicRecapTop = [];
+        function musicShowRecap() {
+            const s = _musicGetStats();
+            const topT = Object.values(s.tracks).sort((a, b) => b.n - a.n).slice(0, 5);
+            const topA = Object.entries(s.artists).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            _musicRecapTop = topT.map(x => x.t);
+            topT.forEach(x => _musicReg(x.t));
+            if (!s.n) {
+                _musicSheetOpen(_musicSheetTitle('Rekap dengar'),
+                    '<div style="text-align:center;padding:30px 10px;color:#555;font-size:13px;line-height:1.7">Belum ada data.<br>Rekap mulai dihitung sejak fitur ini aktif — dengarkan beberapa lagu dulu.</div>');
+                return;
+            }
+            const since = new Date(s.since).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            const lbl = txt => `<div style="font-size:12px;font-weight:800;color:#888;padding:16px 0 4px">${txt}</div>`;
+            _musicSheetOpen(_musicSheetTitle('Rekap dengar'),
+                `<div style="font-size:12px;color:#777;padding:12px 0 0">${s.n} pemutaran sejak ${since}</div>` +
+                lbl('Artis teratas') +
+                topA.map((a, i) => `<div style="display:flex;align-items:center;gap:14px;padding:9px 0"><span style="width:18px;text-align:center;font-size:12px;color:#666">${i + 1}</span><span style="flex:1;font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_mEsc(a[0])}</span><span style="font-size:12px;color:#777">${a[1]}×</span></div>`).join('') +
+                lbl('Lagu teratas') +
+                topT.map((x, i) => `<div onclick="musicRecapPlay(${i})" style="display:flex;align-items:center;gap:12px;padding:8px 0;cursor:pointer"><span style="width:18px;text-align:center;font-size:12px;color:#666">${i + 1}</span><img src="${_mEsc(x.t.artworkSmall)}" onerror="musicImgFallback(this)" style="width:40px;height:40px;border-radius:6px;object-fit:cover;background:#1a1a1a;flex-shrink:0"><div style="flex:1;overflow:hidden"><div style="font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_mEsc(x.t.title)}</div><div style="font-size:11px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_mEsc(x.t.artist)}</div></div><span style="font-size:12px;color:#777">${x.n}×</span></div>`).join(''));
+        }
+        function musicRecapPlay(i) {
+            if (!_musicRecapTop[i]) return;
+            musicCloseTrackMenu();
+            _musicQueue = _musicRecapTop.slice(); _musicQueueIdx = i;
+            musicPlayCurrentQueueItem();
+        }
+
+        // -- Lanjutkan lagu terakhir: tampil di mini player saat modal musik dibuka, mulai saat ditekan play
+        let _musicResumePending = false, _musicRestoreTried = false;
+        function _musicSaveLast() {
+            try {
+                const q = _musicQueue.slice(Math.max(0, _musicQueueIdx)).filter(x => x && !x.isLocal).slice(0, 30);
+                if (q.length) localStorage.setItem('musicLast', JSON.stringify({ q }));
+            } catch (e) { _warn('musicSaveLast', e); }
+        }
+        function _musicRestoreLast() {
+            if (_musicCurrentTrack || _musicRestoreTried) return;
+            _musicRestoreTried = true;
+            try {
+                const d = JSON.parse(localStorage.getItem('musicLast') || 'null');
+                if (!d || !Array.isArray(d.q) || !d.q.length) return;
+                _musicQueue = d.q; _musicQueueIdx = 0;
+                _musicCurrentTrack = d.q[0];
+                _musicPlaying = false;
+                _musicResumePending = true;
+                musicUpdateAllUI(_musicCurrentTrack);
+                _musicUpdateModeChip();
+            } catch (e) { _warn('musicRestoreLast', e); }
+        }
+
+        // -- Kontrol layar kunci / notifikasi (Media Session). Di mode lagu penuh suaranya dari iframe YouTube,
+        // jadi diputar juga audio hening kecil supaya browser menganggap halaman sedang memutar media.
+        let _musicMSActive = false, _musicMSTrackId = null, _musicKA = null;
+        function _musicSilentUrl() {
+            const sr = 8000, n = sr, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+            const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+            w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+            v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+            v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+            w(36, 'data'); v.setUint32(40, n * 2, true);
+            return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+        }
+        function _musicKeepAlive(on) {
+            try {
+                if (on) {
+                    if (!_musicKA) { _musicKA = new Audio(_musicSilentUrl()); _musicKA.loop = true; }
+                    if (_musicKA.paused) _musicKA.play().catch(() => {});
+                } else if (_musicKA && !_musicKA.paused) _musicKA.pause();
+            } catch (e) { _dbg('musicKeepAlive', e); }
+        }
+        function _musicMSSet(t) {
+            if (!('mediaSession' in navigator)) return;
+            try {
+                const art = t.artwork || t.artworkSmall;
+                navigator.mediaSession.metadata = new MediaMetadata({ title: t.title || '', artist: t.artist || '', album: t.album || '', artwork: art ? [{ src: art, sizes: '600x600', type: 'image/jpeg' }] : [] });
+                const h = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
+                h('play', () => { if (!_musicPlaying) musicTogglePlay(); });
+                h('pause', () => { if (_musicPlaying) musicTogglePlay(); });
+                h('previoustrack', () => musicPrev());
+                h('nexttrack', () => musicNext());
+                _musicMSActive = true; _musicMSTrackId = t.id;
+            } catch (e) { _dbg('musicMSSet', e); }
+        }
+        function _musicMSClear() {
+            _musicMSActive = false; _musicMSTrackId = null;
+            _musicKeepAlive(false);
+            if (!('mediaSession' in navigator)) return;
+            try {
+                navigator.mediaSession.metadata = null;
+                ['play', 'pause', 'previoustrack', 'nexttrack'].forEach(a => { try { navigator.mediaSession.setActionHandler(a, null); } catch (e) {} });
+                navigator.mediaSession.playbackState = 'none';
+            } catch (e) { _dbg('musicMSClear', e); }
+        }
+        function _musicMSTouch() {
+            const t = _musicCurrentTrack;
+            if (!t || _musicResumePending) return;
+            if (!_musicMSActive || _musicMSTrackId !== t.id) _musicMSSet(t);
+            try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = _musicPlaying ? 'playing' : 'paused'; } catch (e) {}
+            _musicKeepAlive(_musicPlaying && _musicFullMode && !t.isLocal && !!_musicFrameWin);
         }
 
         // ---------- FULL PLAYER OPEN/CLOSE ----------
@@ -5562,6 +6234,11 @@
                 if (!_musicCurrentTrack) { body.innerHTML = '<div style="text-align:center;padding:30px;color:#444">Tidak ada lagu diputar</div>'; return; }
                 body.innerHTML = `<div style="text-align:center;padding:30px 0;color:#555"><i class="fa-solid fa-compact-disc fa-spin" style="font-size:24px;color:#fff"></i><div style="margin-top:10px;font-size:12px">Memuat lirik...</div></div>`;
                 try {
+                    const _syn = await _musicGetSyncedLyrics(_musicCurrentTrack);
+                    if (_syn) {
+                        if (document.getElementById('musicPanel').style.display === 'flex' && title.textContent === 'Lirik') _musicRenderSyncedLyrics(body, _syn, _musicCurrentTrack);
+                        return;
+                    }
                     const artist = encodeURIComponent(_musicCurrentTrack.artist);
                     const titleClean = encodeURIComponent(_musicCurrentTrack.title.replace(/\(.*?\)/g, '').trim());
                     const controller = new AbortController();
@@ -5617,7 +6294,7 @@
                             ${isCurrent
                                 ? '<i class="fa-solid fa-chart-simple" style="color:#fff;font-size:14px;padding:6px"></i>'
                                 : (_musicQueueEditMode
-                                    ? `<i class="fa-solid fa-xmark" onclick="event.stopPropagation();musicRemoveFromQueue(${i})" style="color:#666;font-size:15px;padding:6px;cursor:pointer"></i>`
+                                    ? `<span style="display:flex;align-items:center;flex-shrink:0"><i class="fa-solid fa-chevron-up" onclick="event.stopPropagation();musicMoveInQueue(${i},-1)" style="color:#888;font-size:13px;padding:8px;cursor:pointer"></i><i class="fa-solid fa-chevron-down" onclick="event.stopPropagation();musicMoveInQueue(${i},1)" style="color:#888;font-size:13px;padding:8px;cursor:pointer"></i><i class="fa-solid fa-xmark" onclick="event.stopPropagation();musicRemoveFromQueue(${i})" style="color:#666;font-size:15px;padding:8px;cursor:pointer"></i></span>`
                                     : '<i class="fa-solid fa-bars" style="color:#444;font-size:14px;padding:6px"></i>')}
                         </div>`;
                     body.innerHTML = `
@@ -5681,6 +6358,7 @@
         }
         function musicRemoveFromQueue(i) {
             if (i === _musicQueueIdx) return;
+            _musicQueueOwn();
             _musicQueue.splice(i, 1);
             if (i < _musicQueueIdx) _musicQueueIdx--;
             musicShowPanel('queue');
